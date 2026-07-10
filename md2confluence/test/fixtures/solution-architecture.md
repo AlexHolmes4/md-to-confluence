@@ -1,6 +1,8 @@
 ---
 confluence:
   pageId: "5521470001"
+  spaceId: "5521440001"
+  parentId: "5521440976"
   diagrams:
     mermaid-block-1.mmd:
       sha256: 0000000000000000000000000000000000000000000000000000000000000000

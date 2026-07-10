@@ -90,7 +90,10 @@ it as the doc ↔ page mapping and diagram sync state:
 ```yaml
 ---
 confluence:
+  publish: false        # optional; false = doc is excluded from publishing
   pageId: "5521470001"
+  spaceId: <space the page lives in — used when creating the page>
+  parentId: <parent page ID — controls where the page sits in the hierarchy>
   title: <title as last published>
   bodySha256: <hash of last published body file>
   diagrams:
@@ -99,6 +102,15 @@ confluence:
       revision: <attachment version on the page>
 ---
 ```
+
+**Which docs get published is opt-in**: only files with a `confluence:` block
+are Confluence docs — everything else in a `docs/` folder is invisible to the
+publish flow, so mixed folders need no ignore file. `publish: false` hard-
+excludes a doc that must keep its identity block (e.g. a retired page): the
+converter refuses it with **exit code 2 and writes no output**, so the
+exclusion is enforced mechanically rather than by the publishing agent's
+judgment. There is deliberately no override flag — re-enabling means a human
+removing `publish: false` from the doc.
 
 The `bodySha256` and per-attachment `sha256` values in meta.json make change
 detection local: compare them to the frontmatter values — no Confluence reads

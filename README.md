@@ -4,7 +4,10 @@ Publish markdown docs — including mermaid diagrams rendered by the
 **Mermaid Diagrams for Confluence** app — to Confluence pages from an AI
 session, using only the official Atlassian (Rovo) MCP. No API tokens on
 anyone's machine; page identity and sync state live in each doc's YAML
-frontmatter.
+frontmatter. Publishing is **opt-in per doc**: only files with a
+`confluence:` frontmatter block are in scope (the block's `spaceId`/`parentId`
+place new pages in the right hierarchy), and a doc marked `publish: false` is
+refused by the converter itself — mixed docs folders need no ignore file.
 
 > ## ⚠️ Upstream dependency: attachment upload via the Rovo MCP
 >

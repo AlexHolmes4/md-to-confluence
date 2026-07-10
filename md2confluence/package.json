@@ -9,7 +9,7 @@
   "scripts": {
     "build": "esbuild convert.js --bundle --platform=node --format=esm --banner:js='import { createRequire } from \"node:module\"; const require = createRequire(import.meta.url); // Generated from md2confluence/convert.js — do not edit. Rebuild with: npm run build' --outfile=../.apm/skills/publish-confluence/convert.mjs",
     "test": "node convert.js test/fixtures/solution-architecture.md --out-dir test/output && node convert.js test/fixtures/solution-architecture.md --out-dir test/output-html --format html --mermaid-filename-prefix mermaid-block --mermaid-revisions '{\"mermaid-block-2.mmd\":7}' && node test/assert-output.js",
-    "test:bundle": "npm run build && node ../.apm/skills/publish-confluence/convert.mjs test/fixtures/solution-architecture.md --out-dir test/output && node ../.apm/skills/publish-confluence/convert.mjs test/fixtures/solution-architecture.md --out-dir test/output-html --format html --mermaid-filename-prefix mermaid-block --mermaid-revisions '{\"mermaid-block-2.mmd\":7}' && node test/assert-output.js"
+    "test:bundle": "npm run build && node ../.apm/skills/publish-confluence/convert.mjs test/fixtures/solution-architecture.md --out-dir test/output && node ../.apm/skills/publish-confluence/convert.mjs test/fixtures/solution-architecture.md --out-dir test/output-html --format html --mermaid-filename-prefix mermaid-block --mermaid-revisions '{\"mermaid-block-2.mmd\":7}' && CONVERT_BIN=../.apm/skills/publish-confluence/convert.mjs node test/assert-output.js"
   },
   "engines": {
     "node": ">=18.17"

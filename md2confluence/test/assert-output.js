@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /** Sanity checks on the converted fixture output (storage + HTML+ formats). */
-import { readFile, access } from 'node:fs/promises';
+import { readFile, access, rm } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -46,6 +47,8 @@ assert.ok(mmd.includes('K -->|error| M[Move file to Error]'));
 assert.ok(!body.includes('pageId'), 'frontmatter must not leak into the body');
 assert.ok(!body.includes('<hr />\n<h2>confluence'), 'frontmatter must not render as content');
 assert.equal(meta.confluence.pageId, '5521470001');
+assert.equal(meta.confluence.spaceId, '5521440001', 'spaceId must be echoed for the create path');
+assert.equal(meta.confluence.parentId, '5521440976', 'parentId must be echoed for the create path');
 assert.equal(meta.confluence.diagrams['mermaid-block-1.mmd'].revision, 2);
 assert.match(meta.attachments[0].sha256, /^[0-9a-f]{64}$/);
 assert.equal(meta.attachments[0].revision, 1, 'no --mermaid-revisions given: default 1');
@@ -100,5 +103,23 @@ assert.equal(htmlMeta.attachments[1].revision, 7);
 
 // Code fences stay native pre/code with normalized language for ADF mapping
 assert.ok(htmlBody.includes('<pre><code class="language-json">'), 'code fences stay pre/code in HTML+');
+
+// ---- publish: false exclusion gate ----
+// Runs the converter binary itself (CONVERT_BIN lets test:bundle point this
+// at the shipped bundle) so the refusal is proven mechanical, not prose.
+const convertBin =
+  process.env.CONVERT_BIN ?? new URL('../convert.js', import.meta.url).pathname;
+const excludedFixture = new URL('./fixtures/excluded-doc.md', import.meta.url).pathname;
+const excludedOut = new URL('./output-excluded/', import.meta.url).pathname;
+await rm(excludedOut, { recursive: true, force: true });
+const refusal = spawnSync(
+  process.execPath,
+  [convertBin, excludedFixture, '--out-dir', excludedOut, '--format', 'html'],
+  { encoding: 'utf8' }
+);
+assert.equal(refusal.status, 2, 'publish: false doc must be refused with exit code 2');
+assert.match(refusal.stderr, /publish: false/, 'refusal must name the publish flag');
+assert.match(refusal.stderr, /No output was written/);
+await assert.rejects(access(excludedOut), 'excluded doc must produce no output at all');
 
 console.log('All assertions passed.');

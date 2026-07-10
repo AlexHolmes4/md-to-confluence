@@ -62,9 +62,11 @@ Options:
                          since the title is set on the Confluence page itself)
   --help                 Show this help
 
-YAML frontmatter in the input (e.g. a confluence: block holding pageId and
-per-diagram state) is never rendered into the body; it is parsed and echoed
-under the "confluence" key of <stem>.meta.json for the publishing tool.
+YAML frontmatter in the input (e.g. a confluence: block holding pageId,
+spaceId/parentId, and per-diagram state) is never rendered into the body; it
+is parsed and echoed under the "confluence" key of <stem>.meta.json for the
+publishing tool. A doc whose confluence block sets "publish: false" is
+excluded: the converter refuses it (exit code 2) and writes no output.
 `;
 
 /** Fence labels that should be treated as another language. */
@@ -318,6 +320,19 @@ async function main() {
       characterReferences: { useNamedReferences: false },
     })
     .process(markdown);
+
+  // Structural guardrail: a doc marked publish: false must never reach
+  // Confluence. Refuse before writing any output so the publish flow has no
+  // body file to work with. Deliberately no override flag — re-enabling
+  // requires a human editing the doc's frontmatter.
+  if (state.frontmatter.confluence?.publish === false) {
+    console.error(
+      `REFUSING TO CONVERT: ${inputPath} is marked "publish: false" in its ` +
+        'confluence frontmatter — this doc is excluded from Confluence ' +
+        'publishing. No output was written. Do not publish this doc.'
+    );
+    process.exit(2);
+  }
 
   const body = String(file).trim() + '\n';
   const title = opts.title || state.title || deriveTitleFromFilename(stem);
